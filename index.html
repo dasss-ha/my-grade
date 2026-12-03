@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY GRADE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f5fb;
+  color: #25263a;
+}
+
+header {
+  background: #6259d9;
+  color: white;
+  padding: 25px 20px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: 2px;
+}
+
+header p {
+  margin-bottom: 0;
+  opacity: 0.9;
+}
+
+main {
+  max-width: 1000px;
+  margin: 25px auto;
+  padding: 0 15px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  box-shadow: 0 3px 14px rgba(0,0,0,0.05);
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 21px;
+}
+
+input, select, button {
+  font: inherit;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dedff0;
+  border-radius: 9px;
+  margin: 7px 0 12px;
+  background: white;
+}
+
+button {
+  border: none;
+  border-radius: 9px;
+  padding: 11px 16px;
+  cursor: pointer;
+  background: #6259d9;
+  color: white;
+  font-weight: bold;
+}
+
+button:hover {
+  opacity: 0.88;
+}
+
+button.delete {
+  background: #e45d70;
+}
+
+button.secondary {
+  background: #e9e8fb;
+  color: #5149c7;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.subject {
+  border: 1px solid #e8e8f2;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 15px;
+}
+
+.subject h3 {
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.grade {
+  display: inline-block;
+  background: #eeedff;
+  color: #5149c7;
+  padding: 7px 11px;
+  margin: 3px;
+  border-radius: 7px;
+  font-weight: bold;
+}
+
+.small {
+  color: #77788b;
+  font-size: 13px;
+}
+
+.result {
+  background: #f1f0ff;
+  padding: 13px;
+  border-radius: 10px;
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+.status {
+  font-size: 13px;
+  margin-top: 10px;
+  color: #25834f;
+}
+
+.status.error {
+  color: #d23e50;
+}
+
+.empty {
+  color: #858599;
+  text-align: center;
+  padding: 20px;
+}
+
+.progress {
+  height: 9px;
+  background: #ececf4;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.progress div {
+  height: 100%;
+  background: #746be8;
+  border-radius: 20px;
+}
+
+.analytics-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #eeeef5;
+}
+
+footer {
+  text-align: center;
+  color: #858599;
+  padding: 20px;
+  font-size: 13px;
+}
+
+@media(max-width: 650px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  header h1 {
+    font-size: 25px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>MY GRADE</h1>
+  <p>Твой личный помощник в учёбе</p>
+</header>
+
+<main>
+
+<section class="card">
+  <h2>Мой профиль</h2>
+
+  <label>Имя ученика</label>
+  <input id="profileName" placeholder="Введите имя">
+
+  <label>Учебный период</label>
+  <select id="period">
+    <option value="1 четверть">1 четверть</option>
+    <option value="2 четверть">2 четверть</option>
+    <option value="3 четверть">3 четверть</option>
+    <option value="4 четверть">4 четверть</option>
+    <option value="1 семестр">1 семестр</option>
+    <option value="2 семестр">2 семестр</option>
+  </select>
+
+  <button id="saveProfile">Сохранить профиль</button>
+  <div id="saveStatus" class="status">Данные ещё не сохранены</div>
+</section>
+
+<section class="card">
+  <h2>Добавить предмет</h2>
+
+  <label>Название предмета</label>
+  <input id="subjectName" placeholder="Например, математика">
+
+  <div class="grid">
+    <div>
+      <label>Максимум оценок за период</label>
+      <input id="maxGrades" type="number" min="1" max="30" value="10">
+    </div>
+
+    <div>
+      <label>Желаемая итоговая оценка</label>
+      <select id="targetGrade">
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="4" selected>4</option>
+        <option value="5">5</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="addSubject">Добавить предмет</button>
+</section>
+
+<section class="card">
+  <h2>Мои предметы</h2>
+  <div id="subjectsList">
+    <div class="empty">Пока нет добавленных предметов</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Аналитика успеваемости</h2>
+  <div id="analytics">
+    <div class="empty">Добавь предметы, чтобы увидеть аналитику</div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  MY GRADE © 2026 · Твой помощник в учёбе
+</footer>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "myGradeData_v3";
+
+let data = {
+  profile: {
+    name: "",
+    period: "1 четверть"
+  },
+  subjects: []
+};
+
+const $ = function(id) {
+  return document.getElementById(id);
+};
+
+function showStatus(message, error) {
+  const status = $("saveStatus");
+  status.textContent = message;
+  status.className = error ? "status error" : "status";
+}
+
+function saveData(message) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (!saved) {
+      throw new Error("Проверка сохранения не пройдена");
+    }
+
+    showStatus(message || "Сохранено! Данные записаны.", false);
+    return true;
+
+  } catch (error) {
+    showStatus(
+      "Ошибка сохранения: " + error.message,
+      true
+    );
+    return false;
+  }
+}
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      if (
+        parsed &&
+        parsed.profile &&
+        Array.isArray(parsed.subjects)
+      ) {
+        data = parsed;
+      }
+    }
+
+    $("profileName").value = data.profile.name || "";
+    $("period").value = data.profile.period || "1 четверть";
+
+    showStatus("Данные загружены.", false);
+
+  } catch (error) {
+    showStatus(
+      "Не удалось загрузить данные: " + error.message,
+      true
+    );
+  }
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, function(char) {
+    const symbols = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    };
+
+    return symbols[char];
+  });
+}
+
+function getAverage(grades) {
+  if (!grades.length) {
+    return 0;
+  }
+
+  const sum = grades.reduce(function(total, grade) {
+    return total + grade;
+  }, 0);
+
+  return sum / grades.length;
+}
+
+function getRoundedGrade(average) {
+  return Math.round(average);
+}
+
+function saveProfile() {
+  data.profile.name = $("profileName").value.trim();
+  data.profile.period = $("period").value;
+
+  saveData("Профиль успешно сохранён!");
+  render();
+}
+
+function addSubject() {
+  const name = $("subjectName").value.trim();
+  const max = Number($("maxGrades").value);
+  const target = Number($("targetGrade").value);
+
+  if (!name) {
+    alert("Введите название предмета.");
+    return;
+  }
+
+  if (!Number.isInteger(max) || max < 1 || max > 30) {
+    alert("Количество оценок должно быть от 1 до 30.");
+    return;
+  }
+
+  const exists = data.subjects.some(function(subject) {
+    return subject.name.toLowerCase() === name.toLowerCase();
+  });
+
+  if (exists) {
+    alert("Такой предмет уже существует.");
+    return;
+  }
+
+  data.subjects.push({
+    id: Date.now() + Math.random(),
+    name: name,
+    grades: [],
+    maxGrades: max,
+    target: target
+  });
+
+  $("subjectName").value = "";
+
+  saveData("Предмет добавлен и сохранён.");
+  render();
+}
+
+function deleteSubject(id) {
+  if (!confirm("Удалить этот предмет и все его оценки?")) {
+    return;
+  }
+
+  data.subjects = data.subjects.filter(function(subject) {
+    return subject.id !== id;
+  });
+
+  saveData("Предмет удалён.");
+  render();
+}
+
+function addGrade(id, value) {
+  const grade = Number(value);
+
+  if (!Number.isInteger(grade) || grade < 2 || grade > 5) {
+    alert("Оценка должна быть от 2 до 5.");
+    return;
+  }
+
+  const subject = data.subjects.find(function(item) {
+    return item.id === id;
+  });
+
+  if (!subject) {
+    return;
+  }
+
+  if (subject.grades.length >= subject.maxGrades) {
+    alert("Достигнут максимум оценок за период.");
+    return;
+  }
+
+  subject.grades.push(grade);
+
+  saveData("Оценка добавлена и сохранена.");
+  render();
+}
+
+function deleteGrade(id, index) {
+  const subject = data.subjects.find(function(item) {
+    return item.id === id;
+  });
+
+  if (!subject) {
+    return;
+  }
+
+  subject.grades.splice(index, 1);
+
+  saveData("Оценка удалена.");
+  render();
+}
+
+function updateSubject(id, field, value) {
+  const subject = data.subjects.find(function(item) {
+    return item.id === id;
+  });
+
+  if (!subject) {
+    return;
+  }
+
+  if (field === "maxGrades") {
+    const number = Number(value);
+
+    if (
+      !Number.isInteger(number) ||
+      number < 1 ||
+      number > 30 ||
+      number < subject.grades.length
+    ) {
+      alert("Максимум должен быть от 1 до 30 и не меньше количества уже выставленных оценок.");
+      render();
+      return;
+    }
+
+    subject.maxGrades = number;
+  }
+
+  if (field === "target") {
+    subject.target = Number(value);
+  }
+
+  saveData("Настройки предмета сохранены.");
+  render();
+}
+
+function getPlans(subject) {
+  const grades = subject.grades;
+  const total = subject.maxGrades;
+  const target = subject.target;
+  const left = total - grades.length;
+
+  const sum = grades.reduce(function(a, b) {
+    return a + b;
+  }, 0);
+
+  if (left < 0) {
+    return {
+      message: "Количество оценок превышает лимит.",
+      plans: []
+    };
+  }
+
+  if (left === 0) {
+    const average = sum / total;
+
+    if (getRoundedGrade(average) >= target) {
+      return {
+        message: "Целевая оценка уже достигнута!",
+        plans: []
+      };
+    }
+
+    return {
+      message: "Новых оценок не осталось. Цель пока не достигнута.",
+      plans: []
+    };
+  }
+
+  const threshold = target - 0.5;
+  const required = Math.ceil(threshold * total - sum - 0.000001);
+
+  if (required <= left * 2) {
+    return {
+      message: "Даже минимальные будущие оценки позволят достичь цели.",
+      plans: [{
+        grades: Array(left).fill(2),
+        average: (sum + left * 2) / total
+      }]
+    };
+  }
+
+  if (required > left * 5) {
+    return {
+      message: "К сожалению, достичь этой оценки при текущих результатах уже невозможно.",
+      plans: []
+    };
+  }
+
+  const plans = [];
+
+  for (let twos = 0; twos <= left; twos++) {
+    for (let threes = 0; threes <= left - twos; threes++) {
+      for (
+        let fours = 0;
+        fours <= left - twos - threes;
+        fours++
+      ) {
+        const fives = left - twos - threes - fours;
+
+        const points =
+          twos * 2 +
+          threes * 3 +
+          fours * 4 +
+          fives * 5;
+
+        if (points === required) {
+          const futureGrades = [];
+
+          for (let i = 0; i < twos; i++) {
+            futureGrades.push(2);
+          }
+
+          for (let i = 0; i < threes; i++) {
+            futureGrades.push(3);
+          }
+
+          for (let i = 0; i < fours; i++) {
+            futureGrades.push(4);
+          }
+
+          for (let i = 0; i < fives; i++) {
+            futureGrades.push(5);
+          }
+
+          plans.push({
+            grades: futureGrades,
+            average: (sum + points) / total
+          });
+
+          if (plans.length >= 3) {
+            return {
+              message: "Вот несколько вариантов достижения цели:",
+              plans: plans
+            };
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    message: "Не удалось подобрать комбинацию оценок.",
+    plans: []
+  };
+}
+
+function planText(plan) {
+  const counts = {};
+
+  plan.grades.forEach(function(grade) {
+    counts[grade] = (counts[grade] || 0) + 1;
+  });
+
+  return Object.keys(counts).map(function(grade) {
+    return grade + " — " + counts[grade] + " шт.";
+  }).join(", ");
+}
+
+function renderSubjects() {
+  const container = $("subjectsList");
+
+  if (!data.subjects.length) {
+    container.innerHTML =
+      '<div class="empty">Пока нет добавленных предметов</div>';
+    return;
+  }
+
+  container.innerHTML = data.subjects.map(function(subject) {
+    const average = getAverage(subject.grades);
+    const left = subject.maxGrades - subject.grades.length;
+    const rounded = subject.grades.length
+      ? getRoundedGrade(average)
+      : "—";
+
+    const gradesHTML = subject.grades.length
+      ? subject.grades.map(function(grade, index) {
+          return `
+            <span class="grade">
+              ${grade}
+              <button
+                class="delete"
+                style="padding:3px 6px;margin-left:3px"
+                onclick="deleteGrade(${subject.id},${index})"
+                title="Удалить оценку"
+              >×</button>
+            </span>
+          `;
+        }).join("")
+      : '<p class="small">Оценок пока нет</p>';
+
+    const plan = getPlans(subject);
+
+    const plansHTML = plan.plans.length
+      ? plan.plans.map(function(item) {
+          return `
+            <div>
+              ${escapeHTML(planText(item))}
+              <br>
+              <span class="small">
+                Прогноз среднего: ${item.average.toFixed(2)}
+              </span>
+            </div>
+          `;
+        }).join("")
+      : "";
+
+    return `
+      <div class="subject">
+        <h3>${escapeHTML(subject.name)}</h3>
+
+        <p>
+          Текущий средний балл:
+          <b>${subject.grades.length ? average.toFixed(2) : "—"}</b>
+        </p>
+
+        <p>
+          Предполагаемая оценка:
+          <b>${rounded}</b>
+        </p>
+
+        <p class="small">
+          Оценок: ${subject.grades.length} из ${subject.maxGrades}.
+          Осталось: ${left}.
+        </p>
+
+        <div class="progress">
+          <div style="width:${
+            Math.min(100, subject.grades.length / subject.maxGrades * 100)
+          }%"></div>
+        </div>
+
+        <b>Мои оценки:</b>
+        <div>${gradesHTML}</div>
+
+        <label>Добавить оценку</label>
+        <div class="grid">
+          <select id="grade-${subject.id}">
+            <option value="5">5 — отлично</option>
+            <option value="4">4 — хорошо</option>
+            <option value="3">3 — удовлетворительно</option>
+            <option value="2">2 — неудовлетворительно</option>
+          </select>
+
+          <button
+            onclick="addGrade(
+              ${subject.id},
+              document.getElementById('grade-${subject.id}').value
+            )"
+            ${left <= 0 ? "disabled" : ""}
+          >Добавить</button>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label>Максимум оценок</label>
+            <input
+              type="number"
+              min="1"
+              max="30"
+              value="${subject.maxGrades}"
+              onchange="updateSubject(
+                ${subject.id},
+                'maxGrades',
+                this.value
+              )"
+            >
+          </div>
+
+          <div>
+            <label>Желаемая оценка</label>
+            <select
+              onchange="updateSubject(
+                ${subject.id},
+                'target',
+                this.value
+              )"
+            >
+              <option value="2" ${subject.target === 2 ? "selected" : ""}>2</option>
+              <option value="3" ${subject.target === 3 ? "selected" : ""}>3</option>
+              <option value="4" ${subject.target === 4 ? "selected" : ""}>4</option>
+              <option value="5" ${subject.target === 5 ? "selected" : ""}>5</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result">
+          <b>Прогноз:</b><br>
+          ${escapeHTML(plan.message)}
+          ${plansHTML}
+        </div>
+
+        <br>
+        <button
+          class="delete"
+          onclick="deleteSubject(${subject.id})"
+        >Удалить предмет</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderAnalytics() {
+  const container = $("analytics");
+
+  if (!data.subjects.length) {
+    container.innerHTML =
+      '<div class="empty">Добавь предметы, чтобы увидеть аналитику</div>';
+    return;
+  }
+
+  const sorted = data.subjects.slice().sort(function(a, b) {
+    return getAverage(a.grades) - getAverage(b.grades);
+  });
+
+  container.innerHTML = sorted.map(function(subject) {
+    const average = getAverage(subject.grades);
+    const percentage = subject.grades.length
+      ? Math.min(100, average / 5 * 100)
+      : 0;
+
+    let advice = "Добавь оценки, чтобы получить анализ.";
+
+    if (subject.grades.length) {
+      const forecast = getPlans(subject);
+
+      if (
+        getRoundedGrade(average) >= subject.target &&
+        subject.grades.length === subject.maxGrades
+      ) {
+        advice = "Цель достигнута!";
+      } else if (!forecast.plans.length) {
+        advice = "Обрати особое внимание на этот предмет.";
+      } else if (average < 3) {
+        advice = "Стоит уделить этому предмету больше внимания.";
+      } else if (average < 4) {
+        advice = "Регулярно повторяй материал и выполняй задания.";
+      } else {
+        advice = "Хороший результат! Продолжай в том же духе.";
+      }
+    }
+
+    return `
+      <div class="analytics-item">
+        <b>${escapeHTML(subject.name)}</b>
+        <span style="float:right">
+          ${subject.grades.length ? average.toFixed(2) : "—"}
+        </span>
+
+        <div class="progress">
+          <div style="width:${percentage}%"></div>
+        </div>
+
+        <div class="small">${advice}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function render() {
+  renderSubjects();
+  renderAnalytics();
+}
+
+$("saveProfile").addEventListener("click", saveProfile);
+$("addSubject").addEventListener("click", addSubject);
+
+loadData();
+render();
+
+</script>
+
+</body>
+</html>
